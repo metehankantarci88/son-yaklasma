@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Son Yaklaşma</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=B612:wght@400;700&family=B612+Mono:wght@400;700&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="c" aria-label="Uçuş ekranı"></canvas>
+<div id="safe"></div>
+
+<div id="topbtns" hidden>
+  <button class="ib" id="pauseBtn" type="button">II Duraklat</button>
+  <button class="ib" id="muteBtn" type="button">Ses: Açık</button>
+</div>
+
+<div id="touch" hidden>
+  <div class="grp pitch">
+    <button class="tb" data-k="up" type="button" aria-label="Burun yukarı">▲</button>
+    <button class="tb" data-k="down" type="button" aria-label="Burun aşağı">▼</button>
+  </div>
+  <div class="grp sys">
+    <button class="tb" data-k="thrUp" type="button">GAZ<br>+</button>
+    <button class="tb" data-a="flapDn" type="button">FLAP<br>▼</button>
+    <button class="tb" data-a="gear" type="button">TEKER</button>
+    <button class="tb" data-k="thrDn" type="button">GAZ<br>−</button>
+    <button class="tb" data-a="flapUp" type="button">FLAP<br>▲</button>
+    <button class="tb" data-k="brake" type="button">FREN</button>
+  </div>
+</div>
+
+<div class="ov" id="brief">
+  <div class="card">
+    <div class="eyebrow">VFR görev brifingi · TC-UZM</div>
+    <h1>Son Yaklaşma</h1>
+    <p class="lede">Yeşilova'dan (LTZA) kalk, yol üzerindeki yedi eflatun halkadan geç ve Karakaya (LTZB) pist 09'a güvenli bir iniş yap. Halka kaçırırsan uçuş sürer ama puan kaybedersin. Arada 770 ft'lik bir sırt var.</p>
+    <div class="route" aria-label="Rota">
+      <span class="apt">LTZA</span><span>33 ft</span>
+      <span class="ln"></span>
+      <span class="rg"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>
+      <span class="ln"></span>
+      <span class="apt">LTZB</span><span>148 ft</span>
+    </div>
+    <div class="grid">
+      <div class="box">
+        <h3>Kumanda</h3>
+        <dl class="keys">
+          <dt><kbd>↑</kbd> <kbd>↓</kbd></dt><dd>Burun yukarı / aşağı</dd>
+          <dt><kbd>W</kbd> <kbd>S</kbd></dt><dd>Gaz kolu ileri / geri</dd>
+          <dt><kbd>F</kbd> <kbd>V</kbd></dt><dd>Flap indir / topla</dd>
+          <dt><kbd>G</kbd></dt><dd>İniş takımı</dd>
+          <dt><kbd>Boşluk</kbd></dt><dd>Fren</dd>
+          <dt><kbd>P</kbd> <kbd>M</kbd> <kbd>R</kbd></dt><dd>Duraklat · Ses · Baştan</dd>
+        </dl>
+      </div>
+      <div class="box">
+        <h3>Hız limitleri</h3>
+        <table class="vs">
+          <tr><td class="c-c">V<sub>R</sub></td><td>55 kt</td><td>Kalkışta burnu kaldır</td></tr>
+          <tr><td class="c-c">V<sub>REF</sub></td><td>65 kt</td><td>Son yaklaşma hızı</td></tr>
+          <tr><td class="c-w">V<sub>FE</sub></td><td>85 kt</td><td>Flap açıkken azami</td></tr>
+          <tr><td class="c-y">V<sub>LE</sub></td><td>130 kt</td><td>Teker açıkken azami</td></tr>
+          <tr><td class="c-r">V<sub>NE</sub></td><td>163 kt</td><td>Asla aşma</td></tr>
+        </table>
+      </div>
+      <div class="box">
+        <h3>Son yaklaşma listesi</h3>
+        <ol class="check">
+          <li><b>Teker aşağı</b>, üç yeşil</li>
+          <li><b>Flap 30°</b></li>
+          <li><b>65 kt</b>, gazla alçalma hızını ayarla</li>
+          <li><b>PAPI</b>: 2 beyaz, 2 kırmızı</li>
+          <li><b>650 fpm</b> altında teker koy, gazı kes, fren</li>
+        </ol>
+      </div>
+    </div>
+    <label class="chk"><input type="checkbox" id="invert"> Pilot kumandası: <kbd>↑</kbd> burnu indirir (lövye ileri)</label>
+    <div class="actions">
+      <button class="btn" id="startBtn" type="button">Motoru çalıştır</button>
+      <span class="hint" id="bestLine">veya Enter</span>
+    </div>
+  </div>
+</div>
+
+<div class="ov" id="end" hidden>
+  <div class="card">
+    <div class="eyebrow" id="endEyebrow">Uçuş sonrası rapor</div>
+    <h2 id="endTitle">—</h2>
+    <p class="reason" id="endReason"></p>
+    <div class="stats" id="endStats"></div>
+    <div class="actions">
+      <button class="btn" id="againBtn" type="button">Tekrar uç</button>
+      <button class="btn ghost" id="briefBtn" type="button">Brifinge dön</button>
+      <span class="hint">Enter: tekrar uç</span>
+    </div>
+  </div>
+</div>
+
+<div class="ov" id="pause" hidden>
+  <div class="card sm">
+    <div class="eyebrow">Simülasyon durdu</div>
+    <h2>Duraklatıldı</h2>
+    <div class="actions" style="justify-content:center">
+      <button class="btn" id="resumeBtn" type="button">Devam et</button>
+      <button class="btn ghost" id="restartBtn" type="button">Baştan başla</button>
+    </div>
+  </div>
+</div>
+
+<script src="game.js"></script>
+</body>
+</html>

@@ -1,0 +1,71 @@
+/* Layout: full-screen side-view flight canvas; glass-cockpit HUD drawn on the canvas; DOM cards for briefing and debrief. Single committed look (dark avionics glass over a daylight sectional-chart world). */
+:root{
+  --panel:#0c131b; --panel-2:#142030; --line:#2a3b50; --fg:#e8eef5; --soft:#c9d5e2; --muted:#8fa3b8;
+  --cyan:#46d2e8; --magenta:#d43aa0; --green:#3fd27a; --amber:#f2b33d; --red:#ff4d4d;
+  --f-ui:"B612","Segoe UI",system-ui,sans-serif; --f-mono:"B612 Mono",ui-monospace,Menlo,Consolas,monospace;
+  color-scheme:dark;
+}
+html{height:100%;box-sizing:border-box;background:#0c131b}
+*,*::before,*::after{box-sizing:inherit}
+[hidden]{display:none!important}
+body{height:100%;margin:0;overflow:hidden;background:var(--panel);color:var(--fg);font-family:var(--f-ui)}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#safe{position:fixed;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
+.ov{position:fixed;inset:0;z-index:5;display:flex;overflow-y:auto;
+  padding-block:max(16px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-bottom,0px));
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  background:linear-gradient(180deg,rgba(6,11,17,.25),rgba(6,11,17,.72))}
+.card{margin:auto;width:100%;max-width:760px;background:rgba(12,19,27,.94);border:1px solid var(--line);border-radius:12px;padding:clamp(18px,3vw,28px);box-shadow:0 24px 70px rgba(0,0,0,.5)}
+.card.sm{max-width:420px;text-align:center}
+.eyebrow{font-family:var(--f-mono);font-size:11px;letter-spacing:.16em;color:var(--cyan);text-transform:uppercase}
+h1,h2{margin:.25em 0 .35em;letter-spacing:-.01em;text-wrap:balance;line-height:1.1}
+h1{font-size:clamp(30px,6vw,46px)}
+h2{font-size:clamp(24px,4.5vw,34px)}
+.lede{color:var(--soft);line-height:1.6;max-width:62ch;font-size:15px;margin:0}
+.route{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:16px 0 4px;font-family:var(--f-mono);font-size:12.5px;color:var(--soft)}
+.route .apt{color:#7fb0ff;font-weight:700}
+.route .ln{flex:1 1 60px;min-width:40px;height:0;border-top:2px dashed var(--magenta);opacity:.8}
+.route .rg{display:flex;gap:5px}
+.route .rg i{width:11px;height:11px;border:2px solid var(--magenta);border-radius:50%;display:block}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:18px}
+.box{border:1px solid var(--line);border-radius:8px;padding:12px 14px;background:rgba(20,32,48,.55);min-width:0}
+.box h3{font-family:var(--f-mono);font-size:11px;letter-spacing:.14em;color:var(--muted);margin:0 0 10px;text-transform:uppercase;font-weight:700}
+dl.keys{display:grid;grid-template-columns:auto 1fr;gap:7px 12px;margin:0;font-size:13.5px;align-items:center}
+dl.keys dd{margin:0;color:var(--soft)}
+kbd{font-family:var(--f-mono);font-size:12px;background:#1b2a3d;border:1px solid #33475f;border-bottom-width:2px;border-radius:4px;padding:1px 6px;color:var(--fg);white-space:nowrap}
+table.vs{width:100%;border-collapse:collapse;font-size:13.5px}
+table.vs td{padding:4px 0;border-bottom:1px solid rgba(42,59,80,.6);vertical-align:top}
+table.vs tr:last-child td{border-bottom:0}
+table.vs td:first-child{font-family:var(--f-mono);font-weight:700;width:52px}
+table.vs td:nth-child(2){font-family:var(--f-mono);font-variant-numeric:tabular-nums;width:64px;color:var(--fg)}
+table.vs td:last-child{color:var(--soft)}
+.c-w{color:#f4f6f8}.c-g{color:var(--green)}.c-y{color:var(--amber)}.c-r{color:var(--red)}.c-c{color:var(--cyan)}
+ol.check{margin:0;padding-left:20px;line-height:1.65;font-size:13.5px;color:var(--soft)}
+ol.check b{color:var(--fg);font-weight:700}
+.actions{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:20px}
+.btn{font-family:var(--f-ui);font-weight:700;font-size:15px;padding:12px 20px;border-radius:8px;border:1px solid transparent;background:var(--cyan);color:#04212a;cursor:pointer}
+.btn:hover{filter:brightness(1.08)}
+.btn.ghost{background:transparent;color:var(--fg);border-color:var(--line)}
+.btn:focus-visible,.ib:focus-visible,.tb:focus-visible,input:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.hint{font-family:var(--f-mono);font-size:12px;color:var(--muted)}
+label.chk{display:flex;gap:9px;align-items:center;font-size:13.5px;color:var(--soft);margin-top:14px;cursor:pointer}
+label.chk input{width:16px;height:16px;accent-color:var(--cyan)}
+.reason{color:var(--soft);line-height:1.6;margin:0;max-width:60ch}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:18px}
+.stat{border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:rgba(20,32,48,.55);min-width:0}
+.stat .k{font-family:var(--f-mono);font-size:10.5px;letter-spacing:.12em;color:var(--muted);text-transform:uppercase}
+.stat .v{font-family:var(--f-mono);font-size:20px;font-variant-numeric:tabular-nums;margin-top:4px}
+.stat .s{font-size:12px;color:var(--muted);margin-top:2px}
+.grade{display:inline-grid;place-items:center;width:46px;height:46px;border-radius:8px;border:2px solid currentColor;font-family:var(--f-mono);font-size:24px;font-weight:700;vertical-align:middle;margin-right:10px}
+#topbtns{position:fixed;z-index:4;top:calc(env(safe-area-inset-top,0px) + 12px);right:max(12px,env(safe-area-inset-right,0px));display:flex;gap:8px}
+.ib{font-family:var(--f-mono);font-size:12px;letter-spacing:.05em;background:rgba(8,14,22,.75);color:var(--fg);border:1px solid var(--line);border-radius:6px;height:32px;padding:0 10px;cursor:pointer}
+#touch{position:fixed;z-index:4;left:0;right:0;bottom:0;pointer-events:none;display:flex;justify-content:space-between;align-items:flex-end;
+  padding-bottom:calc(env(safe-area-inset-bottom,0px) + 12px);padding-left:max(12px,env(safe-area-inset-left,0px));padding-right:max(12px,env(safe-area-inset-right,0px))}
+#touch .grp{pointer-events:auto;display:grid;gap:8px}
+#touch .pitch{grid-template-columns:64px}
+#touch .pitch .tb{height:64px;font-size:20px}
+#touch .sys{grid-template-columns:repeat(3,56px)}
+#touch .sys .tb{height:54px}
+.tb{font-family:var(--f-mono);font-size:11px;font-weight:700;letter-spacing:.03em;background:rgba(8,14,22,.6);color:var(--fg);border:1px solid rgba(70,210,232,.45);border-radius:10px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;padding:0;line-height:1.15}
+.tb.on{background:rgba(70,210,232,.32)}
+@media (max-width:420px){.box{padding:11px 12px}dl.keys{font-size:13px}}
